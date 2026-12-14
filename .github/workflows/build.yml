@@ -67,6 +67,8 @@ jobs:
 
           npx cap sync android
           cd android
+          # Официальное зеркало Google Maven Central против ошибки 429
+          sed -i 's|mavenCentral()|maven { url "https://googleapis.com" }\n        mavenCentral()|g' build.gradle
           chmod +x gradlew
           ./gradlew assembleDebug
 
