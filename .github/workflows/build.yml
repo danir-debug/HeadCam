@@ -41,12 +41,20 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/www"
           cp -r dist/* "$GITHUB_WORKSPACE/www/"
 
-      - name: Сборка Android APK (Capacitor)
+      - name: Сборка Android APK (Capacitor + Иконка + Полный экран)
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap init "HandCam" "com.luminaty.handcam" --web-dir=www
           npx cap add android
+
+          # Если в репозитории есть файл icon.png — делаем его иконкой приложения
+          if [ -f "icon.png" ]; then
+            mkdir -p assets
+            cp icon.png assets/icon-only.png
+            cp icon.png assets/icon-foreground.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#000000' --splashBackgroundColor '#000000'
+          fi
 
           # Горизонтальный экран и разрешение на открытие Telegram (TGK)
           sed -i 's/<application/<queries><package android:name="org.telegram.messenger" \/><package android:name="org.telegram.messenger.web" \/><\/queries><application/g' android/app/src/main/AndroidManifest.xml
